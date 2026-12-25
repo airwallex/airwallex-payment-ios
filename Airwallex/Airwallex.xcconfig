@@ -6,5 +6,5 @@
 //  Copyright © 2022 Airwallex. All rights reserved.
 //
 
-AIRWALLEX_VERSION = 6.9.1
+AIRWALLEX_VERSION = 6.9.2
 SWIFT_PACKAGE_NAME = Airwallex

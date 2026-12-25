@@ -366,7 +366,7 @@ let session = Session(
 > [!NOTE]
 > This is the **recommended** flow: a complete, prebuilt UI that collects payment and billing details and confirms the payment.
 
-Add the `Airwallex` or `AirwallexPaymentSheet` dependency. At checkout, use [AWXUIContext](https://airwallex.github.io/airwallex-payment-ios/6.9.1/documentation/airwallex/awxuicontext) to present the payment method picker.
+Add the `Airwallex` or `AirwallexPaymentSheet` dependency. At checkout, use [AWXUIContext](https://airwallex.github.io/airwallex-payment-ios/6.9.2/documentation/airwallex/awxuicontext) to present the payment method picker.
 
 ```swift
 let configuration = AWXUIContext.Configuration()
@@ -594,7 +594,7 @@ Add the `Airwallex` or `AirwallexPayment` dependency to build a fully custom UI 
 
 #### Create PaymentSessionHandler
 
-[PaymentSessionHandler](https://airwallex.github.io/airwallex-payment-ios/6.9.1/documentation/airwallex/paymentsessionhandler) is the center of API integration.
+[PaymentSessionHandler](https://airwallex.github.io/airwallex-payment-ios/6.9.2/documentation/airwallex/paymentsessionhandler) is the center of API integration.
 ```swift
 let paymentSessionHandler = PaymentSessionHandler(
     session: "The session created above", 
