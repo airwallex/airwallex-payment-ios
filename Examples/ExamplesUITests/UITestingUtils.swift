@@ -49,6 +49,8 @@ extension XCTestCase {
                                     useTabLayout: Bool = true) {
         app.launchEnvironment[UITestingEnvironmentVariable.isUITesting] = "1"
         app.launchEnvironment[UITestingEnvironmentVariable.mockApplePayToken] = ProcessInfo.processInfo.environment[UITestingEnvironmentVariable.mockApplePayToken]
+        app.launchEnvironment[UITestingEnvironmentVariable.apiKey] = ProcessInfo.processInfo.environment[UITestingEnvironmentVariable.apiKey]
+        app.launchEnvironment[UITestingEnvironmentVariable.clientID] = ProcessInfo.processInfo.environment[UITestingEnvironmentVariable.clientID]
         app.launch()
         HomeScreen.waitForExistence(.longTimeout)
         HomeScreen.openUIIntegrationDemos()

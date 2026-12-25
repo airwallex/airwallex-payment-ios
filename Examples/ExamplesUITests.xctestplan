@@ -22,6 +22,14 @@
             "value" : "$(UI_TESTING_MOCK_APPLEPAY_TOKEN)"
           },
           {
+            "key" : "UI_TESTING_API_KEY",
+            "value" : "$(UI_TESTING_API_KEY)"
+          },
+          {
+            "key" : "UI_TESTING_CLIENT_ID",
+            "value" : "$(UI_TESTING_CLIENT_ID)"
+          },
+          {
             "enabled" : false,
             "key" : "UI_TESTING_CUSTOMER_ID",
             "value" : ""
@@ -39,6 +47,16 @@
           {
             "enabled" : false,
             "key" : "UI_TESTING_MOCK_APPLEPAY_TOKEN",
+            "value" : ""
+          },
+          {
+            "enabled" : false,
+            "key" : "UI_TESTING_API_KEY",
+            "value" : ""
+          },
+          {
+            "enabled" : false,
+            "key" : "UI_TESTING_CLIENT_ID",
             "value" : ""
           }
         ],

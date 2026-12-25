@@ -100,11 +100,14 @@ pod install
 ```
 
 > [!TIP]
-> Updating keys (optional)
-> - In `Examples/Keys`, edit `Keys.json` with your keys.
+> Configure API credentials (required)
+> - Set your `api_key` and `client_id` in `Examples/Examples/Keys/Keys.json` (or enter them in the in-app Settings screen).
 > - Build and run the `Examples` scheme.
 >
-> `Keys.json` provides default settings. You can change them anytime from the in-app settings screen.
+> `Keys.json` provides default settings, and valid `api_key` and `client_id` credentials are required to run the example app. You can update them anytime from the in-app Settings screen.
+
+> [!IMPORTANT]
+> Setting `api_key` and `client_id` directly in the app is for **POC and testing purposes only**. In a production app, never store API credentials on the client—keep them on your merchant server and have your server authenticate with Airwallex APIs as described in [Set up your server to access Airwallex API](https://www.airwallex.com/docs/payments/integration-options/mobile-app-checkout/ios-airwallex-sdk/before-you-start#step-2-set-up-your-server-to-access-airwallex-api).
 
 ## Integration
 
@@ -135,6 +138,9 @@ Add `Airwallex` for a full integration except WeChat Pay, or add only the produc
 > Compressed size increase from Xcode’s App Thinning Size Report for a minimal iOS project that integrates Airwallex via Swift Package Manager.
 
 #### CocoaPods
+
+> [!NOTE]
+> CocoaPods Trunk has switched to read-only mode. **6.9.1** is the last version published to CocoaPods; for newer releases, we recommend using [Swift Package Manager](#swift-package-manager).
 
 Airwallex for iOS is also available via [CocoaPods](https://cocoapods.org/).
 

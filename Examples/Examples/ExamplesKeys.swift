@@ -230,30 +230,47 @@ struct ExamplesKeys {
         let returnUrl: String
     }
 
+    static var uiTestingAPIKey: String? {
+        guard ProcessInfo.processInfo.environment[UITestingEnvironmentVariable.isUITesting] == "1" else {
+            return nil
+        }
+        return ProcessInfo.processInfo.environment[UITestingEnvironmentVariable.apiKey]?.nilIfEmpty
+    }
+
+    static var uiTestingClientId: String? {
+        guard ProcessInfo.processInfo.environment[UITestingEnvironmentVariable.isUITesting] == "1" else {
+            return nil
+        }
+        return ProcessInfo.processInfo.environment[UITestingEnvironmentVariable.clientID]?.nilIfEmpty
+    }
+
     /// call at launch
     static func loadDefaultKeysIfNilOrEmpty() {
+        if environment == .demoMode {
+            // fallback to preview mode
+            environment = .previewMode
+        }
+        Airwallex.setMode(environment)
+
         let decoder = JSONDecoder()
         decoder.keyDecodingStrategy = .convertFromSnakeCase
-        guard let url = Bundle.main.url(forResource: "Keys", withExtension: "json"),
-              let data = try? Data(contentsOf: url),
-              let keys = try? decoder.decode(DefaultKeys.self, from: data) else {
-            return
+        if let url = Bundle.main.url(forResource: "Keys", withExtension: "json"),
+           let data = try? Data(contentsOf: url),
+           let keys = try? decoder.decode(DefaultKeys.self, from: data) {
+            if apiKey?.nilIfEmpty == nil { apiKey = keys.apiKey }
+            if clientId?.nilIfEmpty == nil { clientId = keys.clientId }
+            if amount.isEmpty { amount = keys.amount }
+            if currency.isEmpty { currency = keys.currency }
+            if countryCode.isEmpty { countryCode = keys.countryCode }
+            if returnUrl.isEmpty { returnUrl = keys.returnUrl }
         }
-#if DEBUG
-        if !CommandLine.arguments.contains("-production") {
-            if environment == .productionMode || environment == .demoMode {
-                // fallback to preview mode
-                environment = .previewMode
-            }
+
+        if let testingAPIKey = uiTestingAPIKey {
+            apiKey = testingAPIKey
         }
-#endif
-        
-        if apiKey?.nilIfEmpty == nil { apiKey = keys.apiKey }
-        if clientId?.nilIfEmpty == nil { clientId = keys.clientId }
-        if amount.isEmpty { amount = keys.amount }
-        if currency.isEmpty { currency = keys.currency }
-        if countryCode.isEmpty { countryCode = keys.countryCode }
-        if returnUrl.isEmpty { returnUrl = keys.returnUrl }
+        if let testingClientId = uiTestingClientId {
+            clientId = testingClientId
+        }
     }
     
     static func reset() {

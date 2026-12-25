@@ -16,6 +16,8 @@
 
 @implementation MockAPIClient
 
+@synthesize paymentBaseURL = _paymentBaseURL;
+
 + (instancetype)sharedClient {
     static MockAPIClient *sharedClient;
     static dispatch_once_t onceToken;
@@ -26,7 +28,7 @@
 }
 
 - (NSURL *)paymentBaseURL {
-    return Airwallex.defaultBaseURL;
+    return _paymentBaseURL ?: Airwallex.defaultBaseURL;
 }
 
 - (void)createAuthenticationTokenWithCompletionHandler:(nullable void (^)(NSError *_Nullable error))completionHandler {
@@ -62,7 +64,7 @@
                                              NSDictionary *json = [NSJSONSerialization JSONObjectWithData:data
                                                                                                   options:NSJSONReadingMutableContainers
                                                                                                     error:&anError];
-                                             NSString *errorMessage = json[@"error"];
+                                             NSString *errorMessage = json[@"message"] ?: json[@"error"];
                                              if (errorMessage) {
                                                  anError = [NSError errorWithDomain:@"com.airwallex.paymentacceptance" code:-1 userInfo:@{NSLocalizedDescriptionKey: errorMessage}];
                                              }

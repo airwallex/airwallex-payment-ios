@@ -14,7 +14,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 @interface MockAPIClient : NSObject
 
-@property (nonatomic, readonly) NSURL *paymentBaseURL;
+@property (nonatomic, strong, null_resettable) NSURL *paymentBaseURL;
 @property (nonatomic, strong, nullable) NSString *apiKey;
 @property (nonatomic, strong, nullable) NSString *clientID;
 @property (nonatomic, strong, nullable) NSString *token;

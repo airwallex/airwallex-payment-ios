@@ -34,5 +34,7 @@ enum UITestingEnvironmentVariable {
     static let customerID_2 = "UI_TESTING_CUSTOMER_ID_2"
     static let customerID_3 = "UI_TESTING_CUSTOMER_ID_3"
     static let mockApplePayToken = "UI_TESTING_MOCK_APPLEPAY_TOKEN"
+    static let apiKey = "UI_TESTING_API_KEY"
+    static let clientID = "UI_TESTING_CLIENT_ID"
     static let environment = "ENVIRONMENT"
 }
