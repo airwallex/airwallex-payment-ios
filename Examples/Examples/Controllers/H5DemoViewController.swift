@@ -32,7 +32,16 @@ class H5DemoViewController: UIViewController {
     private lazy var paymentURLField: ConfigTextField = {
         let view = ConfigTextField()
         view.translatesAutoresizingMaskIntoConstraints = false
-        var text = (DemoStoreAPIClient.baseURLForEnvironment(ExamplesKeys.environment) ?? "") + "/shopping-cart"
+        let baseURL: String
+        switch ExamplesKeys.environment {
+        case .demoMode, .previewMode:
+            baseURL = "https://pacheckoutdemo.sandbox.airwallex.com"
+        case .stagingMode:
+            baseURL = "https://staging-pacheckoutdemo.airwallex.com"
+        case .productionMode:
+            baseURL = ""
+        }
+        let text = baseURL + "/shopping-cart"
         let viewModel = ConfigTextFieldViewModel(
             displayName: "Payment URL",
             text: text,

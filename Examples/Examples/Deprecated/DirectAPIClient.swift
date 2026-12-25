@@ -9,25 +9,53 @@
 import Airwallex
 import Foundation
 
+/// Example-only API client that authenticates and calls Airwallex public APIs directly from the app.
+///
+/// - Important: Do not store API credentials (`apiKey`, `clientID`) or call Airwallex public APIs
+///   directly from a production client app. In a real-world integration, your mobile app should
+///   communicate with your own backend server, which securely handles authentication and creates
+///   or retrieves resources (such as customers, payment intents, and client secrets) on your behalf.
 class DirectAPIClient: APIClient {
+    private let environment: AirwallexSDKMode
+
     init() {
+        self.environment = Airwallex.mode()
         let client = MockAPIClient.shared()
         client.apiKey = ExamplesKeys.apiKey
         client.clientID = ExamplesKeys.clientId
+        client.paymentBaseURL = Self.baseURL(for: environment)
     }
     
-    init(apiKey: String?, clientID: String?) {
+    init(apiKey: String?, clientID: String?, environment: AirwallexSDKMode = Airwallex.mode()) {
+        self.environment = environment
         let client = MockAPIClient.shared()
         client.apiKey = apiKey
         client.clientID = clientID
+        client.paymentBaseURL = Self.baseURL(for: environment)
+    }
+
+    private static func baseURL(for environment: AirwallexSDKMode) -> URL? {
+        if environment == Airwallex.mode() {
+            return nil
+        }
+        switch environment {
+        case .productionMode:
+            return URL(string: "https://api.airwallex.com/")
+        case .stagingMode:
+            return URL(string: "https://api-staging.airwallex.com/")
+        case .previewMode, .demoMode:
+            return URL(string: "https://api.sandbox.airwallex.com/")
+        }
     }
     
     func createPaymentIntent(request: PaymentIntentRequest, completion: @escaping (Result<AWXPaymentIntent, Error>) -> Void) {
-        MockAPIClient.shared().createAuthenticationToken { error in
+        let client = MockAPIClient.shared()
+        client.paymentBaseURL = Self.baseURL(for: environment)
+        client.createAuthenticationToken { error in
             if let error {
                 completion(.failure(error))
             } else {
-                MockAPIClient.shared().createPaymentIntent(withParameters: request.dictionary) { intent, error in
+                client.createPaymentIntent(withParameters: request.dictionary) { intent, error in
                     if let intent {
                         completion(.success(intent))
                         return
@@ -43,11 +71,15 @@ class DirectAPIClient: APIClient {
     }
     
     func generateClientSecret(customerID: String, apiKey: String?, clientID: String?, completion: @escaping (Result<String, Error>) -> Void) {
-        MockAPIClient.shared().createAuthenticationToken { error in
+        let client = MockAPIClient.shared()
+        client.apiKey = apiKey ?? ExamplesKeys.apiKey
+        client.clientID = clientID ?? ExamplesKeys.clientId
+        client.paymentBaseURL = Self.baseURL(for: environment)
+        client.createAuthenticationToken { error in
             if let error {
                 completion(.failure(error))
             } else {
-                MockAPIClient.shared().generateSecret(withCustomerId: customerID) { dict, error in
+                client.generateSecret(withCustomerId: customerID) { dict, error in
                     if let dict, let secret = dict["client_secret"] as? String {
                         completion(.success(secret))
                         return
@@ -63,11 +95,13 @@ class DirectAPIClient: APIClient {
     }
     
     func createCustomer(request: CustomerRequest, completion: @escaping (Result<Customer, any Error>) -> Void) {
-        MockAPIClient.shared().createAuthenticationToken { error in
+        let client = MockAPIClient.shared()
+        client.paymentBaseURL = Self.baseURL(for: environment)
+        client.createAuthenticationToken { error in
             if let error {
                 completion(.failure(error))
             } else {
-                MockAPIClient.shared().createCustomer(withParameters: request.dictionary) { dict, error in
+                client.createCustomer(withParameters: request.dictionary) { dict, error in
                     if let dict, let customerID = dict["id"] as? String {
                         completion(.success(Customer(id: customerID)))
                         return
@@ -85,7 +119,8 @@ class DirectAPIClient: APIClient {
     func retrievePaymentIntent(_ intentId: String) async throws -> PaymentIntent {
         // Make async request
         let path = "api/v1/pa/payment_intents/\(intentId)"
-        let requestURL = URL(string: path, relativeTo: MockAPIClient.shared().paymentBaseURL)!
+        let baseURL = Self.baseURL(for: environment) ?? Airwallex.defaultBaseURL()
+        let requestURL = URL(string: path, relativeTo: baseURL)!
         var request = URLRequest(url: requestURL)
         request.httpMethod = "GET"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
@@ -121,7 +156,7 @@ class DirectAPIClient: APIClient {
 extension DirectAPIClient: CustomerFetchable {
     // swiftlint:disable:next function_parameter_count
     func createCustomer(firstName: String?, lastName: String?, email: String?, phoneNumber: String?, additionalInfo: [String: Any]?, metadata: [String: Int], apiKey: String?, clientID: String?, completion: @escaping (Customer?, (any Error)?) -> Void) {
-        createCustomer(request: CustomerRequest(firstName: firstName, lastName: lastName, email: email, phoneNumber: phoneNumber, additionalInfo: additionalInfo, metadata: metadata, apiKey: apiKey, clientID: clientID)) { result in
+        createCustomer(request: CustomerRequest(firstName: firstName, lastName: lastName, email: email, phoneNumber: phoneNumber, additionalInfo: additionalInfo, metadata: metadata)) { result in
             switch result {
             case .success(let customer):
                 completion(customer, nil)

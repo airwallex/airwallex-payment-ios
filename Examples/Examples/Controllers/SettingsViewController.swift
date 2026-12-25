@@ -321,18 +321,12 @@ private extension SettingsViewController {
     
     func setupOptionForEnvironment() {
         let env = settings.environment
-        var environmentOptions = [ AirwallexSDKMode.productionMode, AirwallexSDKMode.previewMode, AirwallexSDKMode.stagingMode]
-#if DEBUG
-        if !CommandLine.arguments.contains("-production") {
-            environmentOptions.remove(at: 0)
-        }
-#endif
+        let environmentOptions = [AirwallexSDKMode.productionMode, AirwallexSDKMode.previewMode, AirwallexSDKMode.stagingMode]
         let optionTitle = env.displayName
-        
         let viewModel = ConfigActionViewModel(
             configName: "Environment",
             configValue: optionTitle,
-            caption: "If you switch environment, you will need to restart the app for it to take effect. ",
+            caption: "If you switch environment, you will need to restart the app for it to take effect. Staging is only accessible from Airwallex's internal network.",
             primaryAction: { [weak self] optionView in
                 guard let self else { return }
                 self.showOptions(environmentOptions.map { $0.displayName }, sender: optionView) { index, _ in
@@ -341,8 +335,10 @@ private extension SettingsViewController {
                     self.settings.environment = environment
                     //  customerId are stored by environment
                     self.settings.customerId = ExamplesKeys.readValue("customerId", environment: environment)
-                    self.settings.clientId = ExamplesKeys.readValue("clientId", environment: environment)
-                    self.settings.apiKey = ExamplesKeys.readValue("apiKey", environment: environment)
+                    let storedClientId: String? = ExamplesKeys.readValue("clientId", environment: environment)
+                    let storedAPIKey: String? = ExamplesKeys.readValue("apiKey", environment: environment)
+                    self.settings.clientId = storedClientId?.nilIfEmpty ?? ExamplesKeys.uiTestingClientId
+                    self.settings.apiKey = storedAPIKey?.nilIfEmpty ?? ExamplesKeys.uiTestingAPIKey
                     self.reloadData()
                 }
             }
@@ -640,29 +636,14 @@ private extension SettingsViewController {
                 additionalInfo: ["registered_via_social_media": false,
                                  "registration_date": "2019-09-18",
                                  "first_successful_order_date": "2019-09-18"],
-                metadata: ["id": 1],
-                apiKey: settings.apiKey,
-                clientID: settings.clientId
+                metadata: ["id": 1]
             )
             
-            if settings.environment == .productionMode {
-                // apiKey and clientId may not have been saved yet
-                // update them manually
-                MockAPIClient.shared().apiKey = settings.apiKey
-                MockAPIClient.shared().clientID = settings.clientId
-            }
-            
-            var customerFetcher: APIClient
-            switch settings.environment {
-            case .demoMode, .stagingMode, .previewMode:
-                let baseURL = DemoStoreAPIClient.baseURLForEnvironment(settings.environment)
-                customerFetcher = DemoStoreAPIClient(baseURL: baseURL)
-            case .productionMode:
-                customerFetcher = DirectAPIClient(
-                    apiKey: settings.apiKey,
-                    clientID: settings.clientId
-                )
-            }
+            let customerFetcher = DirectAPIClient(
+                apiKey: settings.apiKey,
+                clientID: settings.clientId,
+                environment: settings.environment
+            )
             
             customerFetcher.createCustomer(
                 request: request) { result in

@@ -100,11 +100,14 @@ pod install
 ```
 
 > [!TIP]
-> 更新初始化设置（可选）
-> - 编辑 `Examples/Keys` 文件夹中的 `Keys.json`。
+> 配置 API 密钥（必填）
+> - 在 `Examples/Examples/Keys/Keys.json` 中填写您的 `api_key` 和 `client_id`（或在应用内设置页面中填写）。
 > - 构建并运行 `Examples` scheme。
 >
-> `Keys.json` 用于提供 Examples 项目的默认设置，您可以随时通过应用内设置页面修改。
+> 运行示例应用需要配置有效的 `api_key` 和 `client_id`。`Keys.json` 用于提供 Examples 项目的默认设置，您可以随时通过应用内设置页面修改。
+
+> [!IMPORTANT]
+> 在客户端应用中直接配置 `api_key` 和 `client_id` 仅适用于 **POC 及测试阶段**。在生产环境中，切勿将 API 密钥保存在客户端，应将其放在您的商户服务器端，并由服务器负责访问 Airwallex API，详见[设置服务器以访问 Airwallex API](https://www.airwallex.com/docs/payments/integration-options/mobile-app-checkout/ios-airwallex-sdk/before-you-start#step-2-set-up-your-server-to-access-airwallex-api)。
 
 ## 集成步骤
 
@@ -135,6 +138,9 @@ Airwallex iOS SDK 支持通过 Swift Package Manager 集成。请按以下步骤
 > 上述体积增长来自通过 Swift Package Manager 集成 Airwallex SDK 后，App Thinning Size Report 中的 compressed app size。
 
 #### CocoaPods
+
+> [!NOTE]
+> CocoaPods Trunk 已切换为只读模式，**6.9.1** 是发布到 CocoaPods 的最后一个版本。如需使用后续新版本，建议改用 [Swift Package Manager](#swift-package-manager)。
 
 Airwallex iOS SDK 也支持通过 [CocoaPods](https://cocoapods.org/) 集成。
 
